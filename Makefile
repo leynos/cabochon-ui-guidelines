@@ -1,8 +1,22 @@
-.PHONY: help figures figures-check validate-svg check-fmt fmt markdownlint spelling lint python-lint python-typecheck python-test links states keyboard layout requirements check all
+.PHONY: prepare help figures figures-check validate-svg check-fmt fmt markdownlint spelling lint python-lint python-typecheck python-test links states keyboard layout requirements check all
+
+.DEFAULT_GOAL := help
+
+prepare: ## Install the locked development environment, offline first
+	$(UV_GATE) prepare
 
 SHELL := bash
 PYTHON ?= python3
+# Every uv call goes through the vendored helper, which cleans the environment,
+# uses the global uv cache, runs offline first and goes online at most once. See
+# https://github.com/leynos/shared-actions/tree/main/uv_gate for the contract.
+# Called directly: typos-config-builder at a release tag, which the spelling
+# baseline requires.
+UV_GATE ?= python3 scripts/uv_gate.py
 UV ?= uv
+# The helper finds uv on PATH, so a caller's UV=/path/to/uv is honoured by putting
+# that uv's directory first on PATH for every recipe.
+export PATH := $(if $(findstring /,$(UV)),$(patsubst %/,%,$(dir $(UV))):)$(PATH)
 MDLINT ?= markdownlint-cli2
 MDTABLEFIX ?= mdtablefix
 TYPOS_CONFIG_BUILDER_VERSION ?= v0.1.4
@@ -36,18 +50,18 @@ markdownlint: ## Lint Markdown
 spelling: ## Enforce en-GB-oxendict spelling
 	$(TYPOS_CONFIG_BUILDER) gate --repository .
 
-python-lint: ## Lint the Python tools with ruff, interrogate and pylint
-	$(UV) run ruff check tools
-	$(UV) run interrogate tools tests
-	$(UV) run pylint tools
+python-lint: prepare ## Lint the Python tools with ruff, interrogate and pylint
+	$(UV_GATE) run -- ruff check tools
+	$(UV_GATE) run -- interrogate tools tests
+	$(UV_GATE) run -- pylint tools
 
 lint: markdownlint spelling python-lint ## Run the Markdown, spelling and Python lints
 
-python-typecheck: ## Type-check the Python tools with ty
-	$(UV) run ty check tools
+python-typecheck: prepare ## Type-check the Python tools with ty
+	$(UV_GATE) run -- ty check tools
 
-python-test: ## Run the property tests
-	$(UV) run pytest
+python-test: prepare ## Run the property tests
+	$(UV_GATE) run -- pytest
 
 links: ## Check links, anchors and the structural contract
 	$(PYTHON) -I tools/check-links.py
