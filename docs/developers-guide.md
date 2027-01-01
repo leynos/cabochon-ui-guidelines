@@ -66,6 +66,10 @@ uv run ty check tools
 uv run pytest
 ```
 
+`make python-test` runs pytest under xdist; `PYTEST_XDIST_WORKERS` sets the
+number of workers and defaults to `auto`. Continuous integration runs it on
+every pull request and push to `main` (`.github/workflows/test.yml`).
+
 ## Standards in force
 
 The configuration lives in `pyproject.toml` so that each tool's settings travel

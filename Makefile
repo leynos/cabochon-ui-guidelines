@@ -60,8 +60,10 @@ lint: markdownlint spelling python-lint ## Run the Markdown, spelling and Python
 python-typecheck: prepare ## Type-check the Python tools with ty
 	$(UV_GATE) run -- ty check tools
 
+PYTEST_XDIST_WORKERS ?= auto
+
 python-test: prepare ## Run the property tests
-	$(UV_GATE) run -- pytest
+	$(UV_GATE) run -- pytest -n $(PYTEST_XDIST_WORKERS)
 
 links: ## Check links, anchors and the structural contract
 	$(PYTHON) -I tools/check-links.py
