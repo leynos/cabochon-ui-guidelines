@@ -310,5 +310,7 @@ testpaths = ["tests"]
 python-version = "3.12"
 
 [tool.mutmut]
+# mutmut reads files as the modules are imported.
+pytest_add_cli_args = ["--deselect=tests/test_contract_loading.py::test_importing_contract_modules_reads_no_document"]
 source_paths = ["tools/"]
 pytest_add_cli_args_test_selection = ["tests/"]
