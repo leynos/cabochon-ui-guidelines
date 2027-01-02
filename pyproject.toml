@@ -308,3 +308,7 @@ testpaths = ["tests"]
 
 [tool.ty.environment]
 python-version = "3.12"
+
+[tool.mutmut]
+source_paths = ["tools/"]
+pytest_add_cli_args_test_selection = ["tests/"]
